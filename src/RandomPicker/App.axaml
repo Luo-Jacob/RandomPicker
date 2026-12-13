@@ -1,0 +1,409 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RandomPicker.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- 语义色：主题切换时由 ThemeService 替换 Color -->
+            <Color x:Key="C_Bg0">#0B0D12</Color>
+            <Color x:Key="C_Bg1">#11141C</Color>
+            <Color x:Key="C_Surface">#161A24</Color>
+            <Color x:Key="C_SurfaceAlt">#1D2230</Color>
+            <Color x:Key="C_SurfaceHover">#262C3D</Color>
+            <Color x:Key="C_SurfacePressed">#191E2A</Color>
+            <Color x:Key="C_NavActive">#262D3F</Color>
+            <Color x:Key="C_Border">#262C3D</Color>
+            <Color x:Key="C_BorderStrong">#374159</Color>
+            <Color x:Key="C_Text">#F4F6FA</Color>
+            <Color x:Key="C_TextDim">#8F9AB2</Color>
+            <Color x:Key="C_TextMuted">#646F87</Color>
+            <Color x:Key="C_Accent">#4F7CFF</Color>
+            <Color x:Key="C_AccentHover">#668EFF</Color>
+            <Color x:Key="C_Accent2">#6366F1</Color>
+            <Color x:Key="C_Accent3">#38BDF8</Color>
+            <Color x:Key="C_Glow">#244F7CFF</Color>
+            <Color x:Key="C_Success">#22C55E</Color>
+            <Color x:Key="C_Danger">#EF4444</Color>
+            <Color x:Key="C_DangerSoft">#24EF4444</Color>
+
+            <SolidColorBrush x:Key="BgBrush" Color="{DynamicResource C_Bg0}" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="{DynamicResource C_Surface}" />
+            <SolidColorBrush x:Key="SurfaceAltBrush" Color="{DynamicResource C_SurfaceAlt}" />
+            <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{DynamicResource C_SurfaceHover}" />
+            <SolidColorBrush x:Key="SurfacePressedBrush" Color="{DynamicResource C_SurfacePressed}" />
+            <SolidColorBrush x:Key="NavActiveBrush" Color="{DynamicResource C_NavActive}" />
+            <SolidColorBrush x:Key="BorderBrushKey" Color="{DynamicResource C_Border}" />
+            <SolidColorBrush x:Key="BorderStrongBrush" Color="{DynamicResource C_BorderStrong}" />
+            <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource C_Text}" />
+            <SolidColorBrush x:Key="TextDimBrush" Color="{DynamicResource C_TextDim}" />
+            <SolidColorBrush x:Key="TextMutedBrush" Color="{DynamicResource C_TextMuted}" />
+            <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource C_Accent}" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="{DynamicResource C_AccentHover}" />
+            <SolidColorBrush x:Key="Accent2Brush" Color="{DynamicResource C_Accent2}" />
+            <SolidColorBrush x:Key="Accent3Brush" Color="{DynamicResource C_Accent3}" />
+            <SolidColorBrush x:Key="GlowBrush" Color="{DynamicResource C_Glow}" />
+            <SolidColorBrush x:Key="SuccessBrush" Color="{DynamicResource C_Success}" />
+            <SolidColorBrush x:Key="DangerBrush" Color="{DynamicResource C_Danger}" />
+            <SolidColorBrush x:Key="DangerSoftBrush" Color="{DynamicResource C_DangerSoft}" />
+
+            <!-- 渐变：由 ThemeService 写入色标 -->
+            <LinearGradientBrush x:Key="PageBg" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#0B0D12" Offset="0" />
+                <GradientStop Color="#11141C" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="StageBg" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#141822" Offset="0" />
+                <GradientStop Color="#10131B" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="PrimaryBg" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#4F7CFF" Offset="0" />
+                <GradientStop Color="#6366F1" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="AccentText" StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Color="#4F7CFF" Offset="0" />
+                <GradientStop Color="#38BDF8" Offset="1" />
+            </LinearGradientBrush>
+            <RadialGradientBrush x:Key="Aurora1" GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                <GradientStop Color="#4F7CFF" Offset="0" />
+                <GradientStop Color="#004F7CFF" Offset="1" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="Aurora2" GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                <GradientStop Color="#6366F1" Offset="0" />
+                <GradientStop Color="#006366F1" Offset="1" />
+            </RadialGradientBrush>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei, sans-serif" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+
+        <Style Selector="Button">
+            <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei, sans-serif" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="ToggleSwitch">
+            <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei, sans-serif" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+        </Style>
+
+        <Style Selector="TextBox">
+            <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei, sans-serif" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+
+        <Style Selector="ComboBox">
+            <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei, sans-serif" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+
+        <Style Selector="Slider">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <!-- 主行动按钮 -->
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource PrimaryBg}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.primary:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Opacity" Value="0.88" />
+            <Setter Property="TextBlock.Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.primary:disabled /template/ ContentPresenter">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <!-- 次要按钮 -->
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="Button.ghost:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfacePressedBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+
+        <!-- 危险操作弱按钮 -->
+        <Style Selector="Button.dangerGhost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.dangerGhost:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource DangerBrush}" />
+        </Style>
+        <Style Selector="Button.dangerGhost:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+            <Setter Property="Opacity" Value="0.85" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource DangerBrush}" />
+        </Style>
+
+        <!-- 分段导航按钮（适于触控点击） -->
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="Button.nav.active">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.nav.active:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+
+        <!-- 步进器按钮（增大触控热区） -->
+        <Style Selector="Button.stepper">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.stepper:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="Button.stepper:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfacePressedBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+
+        <!-- 分段开关按钮（去重模式） -->
+        <Style Selector="Button.seg">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.seg:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="Button.seg.active">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.seg.active:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+
+        <!-- 一键触控胶囊开关 -->
+        <Style Selector="ToggleButton.pill">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ToggleButton.pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.pill:checked">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="ToggleButton.pill:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GlowBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+
+        <!-- 标题栏窗口按钮 -->
+        <Style Selector="Button.win">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.win:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="Button.win.close:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+        </Style>
+        <Style Selector="Button.win.close:pointerover Path">
+            <Setter Property="Stroke" Value="White" />
+        </Style>
+
+        <!-- 标题栏开关图标按钮（如置顶） -->
+        <Style Selector="ToggleButton.winToggle">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ToggleButton.winToggle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.winToggle:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GlowBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.winToggle:checked Path">
+            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+        </Style>
+
+        <!-- 学号删除按钮 -->
+        <Style Selector="Button.chipClose">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.chipClose:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="TextBlock.Foreground" Value="White" />
+        </Style>
+
+        <!-- 卡片与排版 -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.micro">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.scriptStatus">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.scriptStatus.error">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+        </Style>
+        <Style Selector="Border.studentChip">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,4,6,4" />
+        </Style>
+    </Application.Styles>
+</Application>

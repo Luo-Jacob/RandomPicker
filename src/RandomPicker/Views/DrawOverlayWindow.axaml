@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RandomPicker.Views.DrawOverlayWindow"
+        Title="RandomPicker"
+        Icon="avares://RandomPicker/Assets/app.ico"
+        WindowState="FullScreen"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="False"
+        Topmost="True"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        Background="{DynamicResource PageBg}"
+        FontFamily="Segoe UI, Microsoft YaHei, sans-serif">
+    <Grid>
+        <Grid RowDefinitions="Auto,*" Margin="56,36">
+            <!-- 顶栏 -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Border Width="26" Height="26" CornerRadius="8" Background="{DynamicResource PrimaryBg}">
+                        <Canvas Width="26" Height="26">
+                            <Ellipse Canvas.Left="5" Canvas.Top="5" Width="16" Height="16"
+                                     Stroke="#55FFFFFF" StrokeThickness="1.2" />
+                            <Path Data="M 13,5.5 L 14.9,11.1 L 20.5,13 L 14.9,14.9 L 13,20.5 L 11.1,14.9 L 5.5,13 L 11.1,11.1 Z"
+                                  Fill="White" />
+                            <Ellipse Canvas.Left="17.5" Canvas.Top="6.2" Width="2.6" Height="2.6" Fill="#E6FFFFFF" />
+                            <Ellipse Canvas.Left="5.8" Canvas.Top="17.8" Width="2.0" Height="2.0" Fill="#E6FFFFFF" />
+                        </Canvas>
+                    </Border>
+                    <TextBlock Text="RANDOM PICKER" FontSize="12.5" FontWeight="SemiBold" LetterSpacing="2.5"
+                               Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+                <Border x:Name="HintPill" Grid.Column="1" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="14,7"
+                        BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="HintText" Text="点击屏幕或按 Esc / Space 立即揭晓" FontSize="12.5"
+                               Foreground="{DynamicResource TextDimBrush}" />
+                </Border>
+            </Grid>
+
+            <!-- 滚轮区 -->
+            <WrapPanel x:Name="ReelHost" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- 定格停留时的底部操作栏（支持一键再抽一次） -->
+        <Border x:Name="ActionBar" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                Margin="0,0,0,38" CornerRadius="16" Padding="10"
+                Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
+                BorderThickness="1">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button x:Name="DrawAgainButton" Classes="primary" Height="48" Padding="26,0" CornerRadius="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Path Data="M 12,2 L 14.6,9.4 L 22,12 L 14.6,14.6 L 12,22 L 9.4,14.6 L 2,12 L 9.4,9.4 Z"
+                              Width="16" Height="16" Stretch="Uniform" Fill="White" VerticalAlignment="Center" />
+                        <TextBlock Text="再抽一次" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ReturnButton" Classes="ghost" Height="48" Padding="22,0" CornerRadius="12"
+                        FontSize="15" Content="返回主界面" />
+            </StackPanel>
+        </Border>
+
+        <Canvas x:Name="ParticleLayer" IsHitTestVisible="False" ZIndex="10" />
+    </Grid>
+</Window>

@@ -1,0 +1,12 @@
+bin/
+obj/
+publish/
+.vs/
+.workbuddy/
+*.user
+*.suo
+config.json
+config.bak.json
+*.tmp
+ui-*.png
+runtime-check.png

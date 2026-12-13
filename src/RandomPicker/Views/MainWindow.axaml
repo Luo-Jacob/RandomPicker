@@ -1,0 +1,701 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:RandomPicker.ViewModels"
+        x:Class="RandomPicker.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="RandomPicker"
+        Icon="avares://RandomPicker/Assets/app.ico"
+        Topmost="{Binding EffectiveTopmost}"
+        Width="1080" Height="740" MinWidth="920" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        Background="{DynamicResource PageBg}"
+        FontFamily="Segoe UI, Microsoft YaHei, sans-serif">
+
+    <Grid>
+        <Border x:Name="RootContainer">
+            <Grid>
+                <!-- 正常主窗口布局 -->
+                <Grid x:Name="NormalLayout" IsVisible="{Binding !IsSidebarMode}" RowDefinitions="54,*,Auto">
+                    <!-- 自绘顶栏 -->
+                    <Border x:Name="TitleBar" Grid.Row="0" Background="Transparent" Padding="24,0,14,0">
+                        <Grid ColumnDefinitions="*,Auto,*">
+                            <!-- 左侧品牌 -->
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <Border Width="26" Height="26" CornerRadius="8" Background="{DynamicResource PrimaryBg}">
+                                    <Canvas Width="26" Height="26">
+                                        <Ellipse Canvas.Left="5" Canvas.Top="5" Width="16" Height="16"
+                                                 Stroke="#55FFFFFF" StrokeThickness="1.2" />
+                                        <Path Data="M 13,5.5 L 14.9,11.1 L 20.5,13 L 14.9,14.9 L 13,20.5 L 11.1,14.9 L 5.5,13 L 11.1,11.1 Z"
+                                              Fill="White" />
+                                        <Ellipse Canvas.Left="17.5" Canvas.Top="6.2" Width="2.6" Height="2.6" Fill="#E6FFFFFF" />
+                                        <Ellipse Canvas.Left="5.8" Canvas.Top="17.8" Width="2.0" Height="2.0" Fill="#E6FFFFFF" />
+                                    </Canvas>
+                                </Border>
+                                <TextBlock Text="RandomPicker" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <!-- 居中分段导航 -->
+                            <Border Grid.Column="1" Background="{DynamicResource SurfaceAltBrush}"
+                                    BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1"
+                                    CornerRadius="11" Padding="3" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <Button Classes="nav" Classes.active="{Binding IsDrawTab}"
+                                            Command="{Binding SelectTabCommand}" CommandParameter="0"
+                                            Content="抽取" />
+                                    <Button Classes="nav" Classes.active="{Binding IsPoolTab}"
+                                            Command="{Binding SelectTabCommand}" CommandParameter="1">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <TextBlock Text="名单" VerticalAlignment="Center" />
+                                            <Border Background="{DynamicResource GlowBrush}" CornerRadius="6" Padding="6,1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding PoolCountText}" FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource AccentBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="nav" Classes.active="{Binding IsScriptTab}"
+                                            Command="{Binding SelectTabCommand}" CommandParameter="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <TextBlock Text="脚本" VerticalAlignment="Center" />
+                                            <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}"
+                                                     IsVisible="{Binding UseScript}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 右侧功能按钮与窗口控制 -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <ToggleButton Classes="winToggle" IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"
+                                              ToolTip.Tip="窗口置顶（浮在课件上方）">
+                                    <Path Data="M 5,2.5 H 11 L 10,6.5 L 12.5,9 H 8.5 V 13.5 L 7.5,14 L 7.5,9 H 3.5 L 6,6.5 Z"
+                                          Width="14" Height="14" Stretch="Uniform"
+                                          Stroke="{DynamicResource TextDimBrush}" StrokeThickness="1.3" />
+                                </ToggleButton>
+                                <Button Classes="win" Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="切换为右侧边栏模式">
+                                    <Path Data="M 2,3 H 14 V 13 H 2 Z M 10,3 V 13"
+                                          Width="14" Height="14" Stretch="Uniform"
+                                          Stroke="{DynamicResource TextDimBrush}" StrokeThickness="1.35" />
+                                </Button>
+                                <Button Classes="win" Command="{Binding OpenAboutCommand}" ToolTip.Tip="关于 RandomPicker">
+                                    <Path Data="M 8,1.5 A 6.5,6.5 0 1 0 8,14.5 A 6.5,6.5 0 1 0 8,1.5 M 8,7.2 V 11.2 M 8,4.8 V 5.2"
+                                          Width="14" Height="14" Stretch="Uniform"
+                                          Stroke="{DynamicResource TextDimBrush}" StrokeThickness="1.4" />
+                                </Button>
+                                <Button x:Name="ThemeButton" Classes="ghost" Command="{Binding ToggleThemeCommand}"
+                                        Height="32" Padding="11,0" Margin="4,0,6,0" ToolTip.Tip="切换深色 / 浅色主题">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <Path Data="M 11.5,8.5 A 4.8,4.8 0 1 1 6.5,2.5 A 3.8,3.8 0 0 0 11.5,8.5 Z"
+                                              Width="13" Height="13" Stretch="Uniform"
+                                              Stroke="{DynamicResource TextDimBrush}" StrokeThickness="1.4"
+                                              IsVisible="{Binding !IsLightTheme}" VerticalAlignment="Center" />
+                                        <Path Data="M 7,4.2 A 2.8,2.8 0 1 0 7,9.8 A 2.8,2.8 0 1 0 7,4.2 M 7,1 V 2.3 M 7,11.7 V 13 M 1,7 H 2.3 M 11.7,7 H 13 M 2.8,2.8 L 3.7,3.7 M 10.3,10.3 L 11.2,11.2 M 11.2,2.8 L 10.3,3.7 M 3.7,10.3 L 2.8,11.2"
+                                              Width="13" Height="13" Stretch="Uniform"
+                                              Stroke="{DynamicResource TextDimBrush}" StrokeThickness="1.4"
+                                              IsVisible="{Binding IsLightTheme}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding ThemeButtonText}" FontSize="12" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="MinButton" Classes="win" ToolTip.Tip="最小化">
+                                    <Path Data="M 3,7 L 11,7" Width="14" Height="14" Stroke="{DynamicResource TextDimBrush}"
+                                          StrokeThickness="1.4" />
+                                </Button>
+                                <Button x:Name="MaxButton" Classes="win" ToolTip.Tip="最大化 / 还原">
+                                    <Path Data="M 3.5,3.5 H 10.5 V 10.5 H 3.5 Z" Width="14" Height="14"
+                                          Stroke="{DynamicResource TextDimBrush}" StrokeThickness="1.4" />
+                                </Button>
+                                <Button x:Name="CloseButton" Classes="win close" ToolTip.Tip="关闭">
+                                    <Path Data="M 4,4 L 10,10 M 10,4 L 4,10" Width="14" Height="14"
+                                          Stroke="{DynamicResource TextDimBrush}" StrokeThickness="1.5" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 主体分页区 -->
+                    <Grid Grid.Row="1">
+                        <!-- Tab 0: 抽取舞台 -->
+                        <Grid x:Name="DrawTab" IsVisible="{Binding IsDrawTab}"
+                              RowDefinitions="*,Auto" Margin="24,6,24,0" RowSpacing="12">
+                            <!-- 主舞台卡片 -->
+                            <Border x:Name="StageCard" Grid.Row="0" Classes="card" CornerRadius="20" Padding="24,18"
+                                    Background="{DynamicResource StageBg}" ClipToBounds="True">
+                                <Grid RowDefinitions="Auto,*,Auto">
+                                    <!-- 舞台顶栏 -->
+                                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <Border Background="{DynamicResource GlowBrush}" CornerRadius="8" Padding="10,4">
+                                                <TextBlock Text="{Binding ModeBadgeText}" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource AccentBrush}" />
+                                            </Border>
+                                            <Border IsVisible="{Binding HasGroupFilter}"
+                                                    Background="{DynamicResource GlowBrush}" CornerRadius="8" Padding="10,4">
+                                                <TextBlock Text="{Binding GroupBadgeText}" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource AccentBrush}" />
+                                            </Border>
+                                            <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrushKey}"
+                                                    BorderThickness="1" CornerRadius="8" Padding="10,4">
+                                                <TextBlock Text="{Binding RoundStatusText}" FontSize="12"
+                                                           Foreground="{DynamicResource TextDimBrush}" />
+                                            </Border>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                            <Button Content="重置本轮" Command="{Binding ResetRoundCommand}" Classes="ghost"
+                                                    IsVisible="{Binding IsRepeatRound}" IsEnabled="{Binding HasRoundUsed}"
+                                                    Padding="12,6" FontSize="12.5" />
+                                            <TextBlock Text="{Binding BatchCountText, StringFormat='{}第 {0} 批'}" FontSize="12.5"
+                                                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                            <Button Content="复制结果" Command="{Binding CopyResultsCommand}" Classes="ghost"
+                                                    IsVisible="{Binding HasResults}" Padding="13,6" FontSize="12.5" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- 舞台核心展示区 -->
+                                    <Grid Grid.Row="1" Margin="0,12" VerticalAlignment="Stretch">
+                                        <!-- 待机态 -->
+                                        <StackPanel IsVisible="{Binding !HasResults}" HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center" Spacing="16">
+                                            <Grid Width="168" Height="168" HorizontalAlignment="Center">
+                                                <Ellipse x:Name="Ring1" Width="168" Height="168" Stroke="{DynamicResource AccentBrush}"
+                                                         StrokeThickness="1" Opacity="0.18" />
+                                                <Ellipse x:Name="Ring2" Width="120" Height="120" Stroke="{DynamicResource Accent2Brush}"
+                                                         StrokeThickness="1" Opacity="0.24" />
+                                                <Border Width="76" Height="76" CornerRadius="38" Background="{DynamicResource PrimaryBg}">
+                                                    <Path Data="M 12,2 L 14.6,9.4 L 22,12 L 14.6,14.6 L 12,22 L 9.4,14.6 L 2,12 L 9.4,9.4 Z"
+                                                          Width="28" Height="28" Stretch="Uniform" Fill="White"
+                                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                            </Grid>
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="准备就绪" FontSize="24" FontWeight="SemiBold"
+                                                           HorizontalAlignment="Center" />
+                                                <TextBlock Text="{Binding DrawSummaryText}" FontSize="13"
+                                                           Foreground="{DynamicResource TextDimBrush}" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <!-- 结果态（Viewbox 自适应防长姓名溢出） -->
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                                      IsVisible="{Binding HasResults}" Padding="0,0,6,0">
+                                            <ItemsControl x:Name="ResultItems" ItemsSource="{Binding Results}"
+                                                          HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:ResultItem">
+                                                        <Border Classes="resultChip" Margin="10" CornerRadius="20"
+                                                                Width="{Binding $parent[Window].((vm:MainViewModel)DataContext).ResultCardWidth}"
+                                                                Height="{Binding $parent[Window].((vm:MainViewModel)DataContext).ResultCardHeight}"
+                                                                Background="{DynamicResource SurfaceAltBrush}"
+                                                                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5">
+                                                            <Grid Margin="14,12">
+                                                                <Border Background="{DynamicResource GlowBrush}" CornerRadius="8" Padding="8,3"
+                                                                        HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                                    <TextBlock Text="{Binding Order}" FontSize="12.5" FontWeight="SemiBold"
+                                                                               Foreground="{DynamicResource AccentBrush}" />
+                                                                </Border>
+                                                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly"
+                                                                         Margin="6,20,6,2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Id}" FontWeight="Bold"
+                                                                               FontSize="{Binding $parent[Window].((vm:MainViewModel)DataContext).ResultFontSize}"
+                                                                               Foreground="{DynamicResource TextBrush}" />
+                                                                </Viewbox>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </Grid>
+
+                                    <!-- 底部居中行动按钮 -->
+                                    <StackPanel Grid.Row="2" Spacing="10" HorizontalAlignment="Center" Margin="0,6,0,2">
+                                        <Button x:Name="StartButton" Classes="primary" Width="400" Height="66" CornerRadius="18"
+                                                HorizontalAlignment="Center" Command="{Binding StartDrawCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Path Data="M 12,2 L 14.6,9.4 L 22,12 L 14.6,14.6 L 12,22 L 9.4,14.6 L 2,12 L 9.4,9.4 Z"
+                                                      Width="20" Height="20" Stretch="Uniform" Fill="White"
+                                                      VerticalAlignment="Center" />
+                                                <TextBlock Text="开始抽取" FontSize="21" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                                                <Border Background="#28FFFFFF" CornerRadius="6" Padding="8,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="Space" FontSize="12" Foreground="#F0FFFFFF" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <TextBlock IsVisible="{Binding HasLastResults}"
+                                                   Text="{Binding LastResultText, StringFormat='{}上批：{0}'}"
+                                                   FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                                                   MaxWidth="520" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- 底部触控友好控制栏（双行清晰分区） -->
+                            <Border Grid.Row="1" Classes="card" Padding="20,14" CornerRadius="18">
+                                <StackPanel Spacing="12">
+                                    <!-- 第一行：人数、分组、去重模式、滚轮时长 -->
+                                    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" VerticalAlignment="Center">
+                                        <!-- 人数步进器 -->
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                            <TextBlock Text="人数" FontSize="13" FontWeight="Medium"
+                                                       Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                                            <Button Content="－" Command="{Binding DecreaseCountCommand}" Classes="stepper" />
+                                            <TextBlock x:Name="CountValue" Text="{Binding CountText}" FontSize="22" FontWeight="Bold"
+                                                       Width="34" TextAlignment="Center" VerticalAlignment="Center" />
+                                            <Button Content="＋" Command="{Binding IncreaseCountCommand}" Classes="stepper" />
+                                        </StackPanel>
+
+                                        <Border Grid.Column="1" Width="1" Height="26" Background="{DynamicResource BorderBrushKey}" Margin="16,0" />
+
+                                        <!-- 分组筛选 -->
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <TextBlock Text="分组" FontSize="13" FontWeight="Medium"
+                                                       Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                                            <ComboBox ItemsSource="{Binding GroupOptions}" SelectedItem="{Binding SelectedGroupOption}"
+                                                      Height="40" MinWidth="126" FontSize="13">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:GroupOption">
+                                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+
+                                        <Border Grid.Column="3" Width="1" Height="26" Background="{DynamicResource BorderBrushKey}" Margin="16,0" />
+
+                                        <!-- 三段去重模式 -->
+                                        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <TextBlock Text="去重" FontSize="13" FontWeight="Medium"
+                                                       Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                                            <Border Background="{DynamicResource SurfaceAltBrush}"
+                                                    BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1"
+                                                    CornerRadius="10" Padding="3">
+                                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                                    <Button Classes="seg" Classes.active="{Binding IsRepeatOff}"
+                                                            Command="{Binding SetRepeatModeCommand}" CommandParameter="0" Content="不限" />
+                                                    <Button Classes="seg" Classes.active="{Binding IsRepeatAvoidLast}"
+                                                            Command="{Binding SetRepeatModeCommand}" CommandParameter="1" Content="避上批" />
+                                                    <Button Classes="seg" Classes.active="{Binding IsRepeatRound}"
+                                                            Command="{Binding SetRepeatModeCommand}" CommandParameter="2" Content="本轮不重" />
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+
+                                        <!-- 滚动时长 -->
+                                        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
+                                                    IsEnabled="{Binding !Instant}">
+                                            <TextBlock Text="时长" FontSize="13" FontWeight="Medium"
+                                                       Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                                            <Slider Minimum="3000" Maximum="5000" SmallChange="500" LargeChange="1000"
+                                                    Width="124" Value="{Binding DurationMs, Mode=TwoWay}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding DurationText}" FontSize="13" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource AccentBrush}" Width="34" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Border Height="1" Background="{DynamicResource BorderBrushKey}" Opacity="0.7" />
+
+                                    <!-- 第二行：触控一键胶囊开关 -->
+                                    <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                                        <TextBlock Grid.Column="0" Text="快捷开关" FontSize="12.5" FontWeight="Medium"
+                                                   Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                            <ToggleButton Classes="pill" IsChecked="{Binding HoldOverlay, Mode=TwoWay}"
+                                                          Content="定格停留" ToolTip.Tip="全屏揭晓后保留画面，点击屏幕任意位置返回" />
+                                            <ToggleButton Classes="pill" IsChecked="{Binding Instant, Mode=TwoWay}"
+                                                          Content="瞬间出结果" ToolTip.Tip="跳过全屏滚轮动画，直接显示结果" />
+                                            <ToggleButton Classes="pill" IsChecked="{Binding SoundEnabled, Mode=TwoWay}"
+                                                          Content="滚动音效" ToolTip.Tip="播放滚轮滚动与定格提示音" />
+                                            <ToggleButton Classes="pill" IsChecked="{Binding SpeechEnabled, Mode=TwoWay}"
+                                                          Content="语音播报" ToolTip.Tip="揭晓时自动朗读抽中的学号" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Tab 1: 抽取池管理 -->
+                        <Grid x:Name="PoolTab" IsVisible="{Binding IsPoolTab}"
+                              ColumnDefinitions="*,300" Margin="24,6,24,0" ColumnSpacing="14">
+                            <Border Grid.Column="0" Classes="card">
+                                <Grid RowDefinitions="Auto,Auto,*">
+                                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <TextBlock Text="抽取池名单" Classes="sectionTitle" VerticalAlignment="Center" />
+                                            <Border Background="{DynamicResource GlowBrush}" CornerRadius="7" Padding="8,2" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding PoolCountText, StringFormat='{}共 {0} 人'}" FontSize="11.5"
+                                                           FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <Button Content="恢复默认" Command="{Binding ResetPoolCommand}" Classes="ghost" Padding="12,6" />
+                                            <Button Content="清空" Command="{Binding ClearPoolCommand}" Classes="dangerGhost" Padding="12,6" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,14,0,12">
+                                        <TextBox x:Name="NewStudentBox" Grid.Column="0" Watermark="输入单个学号（如 C1），按 Enter 快速添加"
+                                                 Text="{Binding NewStudent, Mode=TwoWay}" FontSize="13" Height="38"
+                                                 VerticalContentAlignment="Center" Padding="12,0" />
+                                        <Button Grid.Column="1" Content="添加" Command="{Binding AddStudentCommand}" Classes="primary"
+                                                Margin="8,0,0,0" Height="38" Padding="18,0" />
+                                    </Grid>
+
+                                    <Border Grid.Row="2" Background="{DynamicResource SurfaceAltBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1"
+                                            CornerRadius="12" Padding="12">
+                                        <Grid>
+                                            <ScrollViewer IsVisible="{Binding HasPool}" VerticalScrollBarVisibility="Auto"
+                                                          HorizontalScrollBarVisibility="Disabled" Padding="0,0,14,0">
+                                                <ItemsControl ItemsSource="{Binding Students}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:StudentItem">
+                                                            <Border Classes="studentChip" Margin="0,0,7,7">
+                                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                    <TextBlock Text="{Binding Id}" FontSize="12.5" VerticalAlignment="Center" />
+                                                                    <Button Content="×" Classes="chipClose" ToolTip.Tip="从抽取池移除"
+                                                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveStudentCommand}"
+                                                                            CommandParameter="{Binding}" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+
+                                            <StackPanel IsVisible="{Binding !HasPool}" HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center" Spacing="6">
+                                                <TextBlock Text="抽取池为空" FontSize="15" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextDimBrush}" HorizontalAlignment="Center" />
+                                                <TextBlock Text="请在上方输入学号添加，或点击右上角“恢复默认”" Classes="hint"
+                                                           HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="1" Classes="card">
+                                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                                    <TextBlock Grid.Row="0" Text="批量导入" Classes="sectionTitle" />
+                                    <TextBlock Grid.Row="1" Text="用空格、逗号、分号或换行分隔多个学号，重复项会自动跳过。"
+                                               Classes="hint" Margin="0,6,0,12" />
+                                    <TextBox Grid.Row="2" Text="{Binding ImportText, Mode=TwoWay}"
+                                             Watermark="例如：&#x0a;C1 C2 C3&#x0a;D1, D2, D3"
+                                             AcceptsReturn="True" TextWrapping="Wrap" FontSize="13"
+                                             VerticalContentAlignment="Top" Padding="12,10" />
+                                    <Button Grid.Row="3" Content="批量导入" Command="{Binding ImportCommand}"
+                                            Classes="primary" Height="38" HorizontalAlignment="Stretch" Margin="0,12,0,0" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- Tab 2: 高级脚本 -->
+                        <Grid x:Name="ScriptTab" IsVisible="{Binding IsScriptTab}"
+                              ColumnDefinitions="*,270" Margin="24,6,24,0" ColumnSpacing="14">
+                            <Border Grid.Column="0" Classes="card">
+                                <Grid RowDefinitions="Auto,*,Auto">
+                                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                                            <TextBlock Text="伪 C++ 抽取脚本" Classes="sectionTitle" VerticalAlignment="Center" />
+                                            <ToggleSwitch IsChecked="{Binding UseScript}" OnContent="启用" OffContent="关闭"
+                                                          FontSize="12" VerticalAlignment="Center" />
+                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <TextBlock Text="跟随设置" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                                                           VerticalAlignment="Center" />
+                                                <ToggleSwitch IsChecked="{Binding AutoSyncScript}" OnContent="" OffContent=""
+                                                              VerticalAlignment="Center"
+                                                              ToolTip.Tip="开启后，人数、抽取池与去重开关改动时自动更新脚本" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <ComboBox ItemsSource="{Binding PresetNames}" SelectedIndex="{Binding SelectedPreset}"
+                                                      FontSize="12" Height="34" Width="170" />
+                                            <Button Content="校验语法" Command="{Binding ValidateScriptCommand}"
+                                                    Classes="ghost" Height="34" Padding="14,0" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Border Grid.Row="1" Background="{DynamicResource SurfaceAltBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1"
+                                            CornerRadius="12" Margin="0,12,0,10" Padding="4">
+                                        <TextBox Text="{Binding Script, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="NoWrap"
+                                                 FontFamily="Consolas, Cascadia Mono, monospace" FontSize="13"
+                                                 Background="Transparent" BorderThickness="0"
+                                                 VerticalContentAlignment="Top" Padding="10,8"
+                                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                                    </Border>
+
+                                    <TextBlock Grid.Row="2" Text="{Binding ScriptStatus}" Classes="scriptStatus"
+                                               Classes.error="{Binding ScriptStatusIsError}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="1" Classes="card">
+                                <StackPanel Spacing="14">
+                                    <TextBlock Text="内置 API 速查" Classes="sectionTitle" />
+                                    <StackPanel Spacing="8">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="rand() / rand(a, b)" FontFamily="Consolas, Cascadia Mono, monospace"
+                                                       FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                            <TextBlock Text="返回随机整数（0~32767 或 [a, b]）" Classes="hint" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="number()" FontFamily="Consolas, Cascadia Mono, monospace"
+                                                       FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                            <TextBlock Text="获取本次抽取人数" Classes="hint" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="poolSize() / poolAt(i)" FontFamily="Consolas, Cascadia Mono, monospace"
+                                                       FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                            <TextBlock Text="获取候选池大小与第 i 个学号" Classes="hint" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="output(id)" FontFamily="Consolas, Cascadia Mono, monospace"
+                                                       FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                            <TextBlock Text="输出选中的学号（自动去重兜底）" Classes="hint" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="log(text)" FontFamily="Consolas, Cascadia Mono, monospace"
+                                                       FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                            <TextBlock Text="记录一行调试日志" Classes="hint" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <Border Height="1" Background="{DynamicResource BorderBrushKey}" />
+
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="支持语法" FontSize="12.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="支持 int / bool / string、数组、if / else、for / while、自定义函数、size()、substr() 与常用运算符。"
+                                                   Classes="hint" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+
+                    <!-- 极简底部状态栏 -->
+                    <Border Grid.Row="2" Padding="24,8,24,10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="{Binding Status}" Classes="micro" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                                <Button Content="关于" Command="{Binding OpenAboutCommand}" Background="Transparent"
+                                        BorderThickness="0" Padding="4,1" FontSize="11"
+                                        Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="config.json" Classes="micro" Opacity="0.7" VerticalAlignment="Center"
+                                           ToolTip.Tip="{Binding ConfigPath}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 侧边栏模式（靠屏幕右侧悬浮停靠，超窄 176px） -->
+                <Grid x:Name="SidebarLayout" IsVisible="{Binding IsSidebarMode}"
+                      RowDefinitions="40,Auto,Auto,*,Auto" Margin="8,4,8,8" RowSpacing="8">
+                    <!-- 侧边栏顶栏 -->
+                    <Border x:Name="SidebarTitleBar" Grid.Row="0" Background="Transparent">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Border Grid.Column="0" Width="22" Height="22" CornerRadius="7" Background="{DynamicResource PrimaryBg}"
+                                    VerticalAlignment="Center">
+                                <Path Data="M 12,3 L 14.2,9.8 L 21,12 L 14.2,14.2 L 12,21 L 9.8,14.2 L 3,12 L 9.8,9.8 Z"
+                                      Width="12" Height="12" Stretch="Uniform" Fill="White"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                <Button Classes="win" Width="28" Height="28" Command="{Binding OpenAboutCommand}" ToolTip.Tip="关于">
+                                    <Path Data="M 8,1.5 A 6.5,6.5 0 1 0 8,14.5 A 6.5,6.5 0 1 0 8,1.5 M 8,7.2 V 11.2 M 8,4.8 V 5.2"
+                                          Width="12" Height="12" Stretch="Uniform"
+                                          Stroke="{DynamicResource TextDimBrush}" StrokeThickness="1.4" />
+                                </Button>
+                                <Button Classes="win" Width="28" Height="28" Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="展开主窗口">
+                                    <Path Data="M 2,3 H 14 V 13 H 2 Z M 7,3 V 13"
+                                          Width="12" Height="12" Stretch="Uniform"
+                                          Stroke="{DynamicResource TextDimBrush}" StrokeThickness="1.35" />
+                                </Button>
+                                <Button x:Name="SidebarCloseButton" Classes="win close" Width="28" Height="28" ToolTip.Tip="关闭">
+                                    <Path Data="M 4,4 L 10,10 M 10,4 L 4,10" Width="12" Height="12"
+                                          Stroke="{DynamicResource TextDimBrush}" StrokeThickness="1.5" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 侧边栏快捷参数卡 -->
+                    <Border Grid.Row="1" Classes="card" Padding="8" CornerRadius="12">
+                        <StackPanel Spacing="7">
+                            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                                <Button Content="－" Command="{Binding DecreaseCountCommand}" Classes="stepper" Width="34" Height="34" FontSize="16" CornerRadius="9" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{Binding CountText}" FontSize="19" FontWeight="Bold" />
+                                    <TextBlock Text="人" FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Content="＋" Command="{Binding IncreaseCountCommand}" Classes="stepper" Width="34" Height="34" FontSize="16" CornerRadius="9" />
+                            </Grid>
+
+                            <ComboBox ItemsSource="{Binding GroupOptions}" SelectedItem="{Binding SelectedGroupOption}"
+                                      Height="32" HorizontalAlignment="Stretch" FontSize="11.5" Padding="8,0">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:GroupOption">
+                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <Border Background="{DynamicResource SurfaceAltBrush}"
+                                    BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1"
+                                    CornerRadius="8" Padding="2">
+                                <UniformGrid Columns="3">
+                                    <Button Classes="seg" Classes.active="{Binding IsRepeatOff}" Height="28" Padding="0" FontSize="11"
+                                            HorizontalAlignment="Stretch" Command="{Binding SetRepeatModeCommand}" CommandParameter="0" Content="不限" />
+                                    <Button Classes="seg" Classes.active="{Binding IsRepeatAvoidLast}" Height="28" Padding="0" FontSize="11"
+                                            HorizontalAlignment="Stretch" Command="{Binding SetRepeatModeCommand}" CommandParameter="1" Content="避上" />
+                                    <Button Classes="seg" Classes.active="{Binding IsRepeatRound}" Height="28" Padding="0" FontSize="11"
+                                            HorizontalAlignment="Stretch" Command="{Binding SetRepeatModeCommand}" CommandParameter="2" Content="本轮" />
+                                </UniformGrid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 侧边栏主按钮 -->
+                    <StackPanel Grid.Row="2" Spacing="5">
+                        <Button Classes="primary" Height="48" CornerRadius="12" HorizontalAlignment="Stretch"
+                                Command="{Binding StartDrawCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Data="M 12,2 L 14.6,9.4 L 22,12 L 14.6,14.6 L 12,22 L 9.4,14.6 L 2,12 L 9.4,9.4 Z"
+                                      Width="14" Height="14" Stretch="Uniform" Fill="White" VerticalAlignment="Center" />
+                                <TextBlock Text="开始抽取" FontSize="15.5" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Grid ColumnDefinitions="*,Auto" Margin="2,0">
+                            <TextBlock Grid.Column="0" Text="{Binding RoundStatusText}" FontSize="11"
+                                       Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="重置" Command="{Binding ResetRoundCommand}"
+                                    IsVisible="{Binding IsRepeatRound}" IsEnabled="{Binding HasRoundUsed}"
+                                    Classes="ghost" Padding="6,2" FontSize="10.5" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- 侧边栏结果列表 -->
+                    <Border Grid.Row="3" Classes="card" Padding="8" CornerRadius="12">
+                        <Grid RowDefinitions="Auto,*">
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="2,0,2,6">
+                                <TextBlock Text="{Binding BatchCountText, StringFormat='{}结果 · 第{0}批'}" FontSize="11"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Content="复制" Command="{Binding CopyResultsCommand}"
+                                        IsVisible="{Binding HasResults}" Classes="ghost" Padding="6,2" FontSize="10.5" />
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+                                <TextBlock IsVisible="{Binding !HasResults}" Text="点击上方按钮抽取"
+                                           FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                <ScrollViewer IsVisible="{Binding HasResults}" VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled">
+                                    <ItemsControl ItemsSource="{Binding Results}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ResultItem">
+                                                <Border CornerRadius="10" Height="46" Margin="0,0,0,6" Padding="8,4"
+                                                        Background="{DynamicResource SurfaceAltBrush}"
+                                                        BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.2">
+                                                    <Grid ColumnDefinitions="Auto,*">
+                                                        <Border Background="{DynamicResource GlowBrush}" CornerRadius="5"
+                                                                Padding="5,1" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Order}" FontSize="10" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource AccentBrush}" />
+                                                        </Border>
+                                                        <Viewbox Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly"
+                                                                 Margin="6,0,2,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Id}" FontSize="22" FontWeight="Bold" />
+                                                        </Viewbox>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- 侧边栏底部快捷胶囊 -->
+                    <UniformGrid Grid.Row="4" Columns="2" Rows="2" Margin="-2,0">
+                        <ToggleButton Classes="pill" Height="30" Margin="2" Padding="2,0" FontSize="11" CornerRadius="8"
+                                      HorizontalAlignment="Stretch" IsChecked="{Binding HoldOverlay, Mode=TwoWay}"
+                                      Content="停留" ToolTip.Tip="定格停留：全屏揭晓后保留画面" />
+                        <ToggleButton Classes="pill" Height="30" Margin="2" Padding="2,0" FontSize="11" CornerRadius="8"
+                                      HorizontalAlignment="Stretch" IsChecked="{Binding Instant, Mode=TwoWay}"
+                                      Content="瞬间" ToolTip.Tip="瞬间出结果：跳过全屏滚轮动画" />
+                        <ToggleButton Classes="pill" Height="30" Margin="2" Padding="2,0" FontSize="11" CornerRadius="8"
+                                      HorizontalAlignment="Stretch" IsChecked="{Binding SoundEnabled, Mode=TwoWay}"
+                                      Content="音效" ToolTip.Tip="滚动与定格音效" />
+                        <ToggleButton Classes="pill" Height="30" Margin="2" Padding="2,0" FontSize="11" CornerRadius="8"
+                                      HorizontalAlignment="Stretch" IsChecked="{Binding SpeechEnabled, Mode=TwoWay}"
+                                      Content="播报" ToolTip.Tip="揭晓时语音播报学号" />
+                    </UniformGrid>
+                </Grid>
+
+                <!-- 关于弹窗 -->
+                <Border x:Name="AboutBackdrop" IsVisible="{Binding IsAboutOpen}" Background="#99000000" ZIndex="50">
+                    <Border x:Name="AboutCard" MaxWidth="400" MinWidth="156" Margin="12"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
+                            BorderThickness="1" CornerRadius="20" Padding="22,20">
+                        <StackPanel Spacing="14">
+                            <StackPanel HorizontalAlignment="Center" Spacing="8">
+                                <Border Width="48" Height="48" CornerRadius="14" Background="{DynamicResource PrimaryBg}"
+                                        HorizontalAlignment="Center">
+                                    <Canvas Width="48" Height="48">
+                                        <Ellipse Canvas.Left="8" Canvas.Top="8" Width="32" Height="32"
+                                                 Stroke="#55FFFFFF" StrokeThickness="1.6" />
+                                        <Path Data="M 24,9.5 L 27.5,20.5 L 38.5,24 L 27.5,27.5 L 24,38.5 L 20.5,27.5 L 9.5,24 L 20.5,20.5 Z"
+                                              Fill="White" />
+                                        <Ellipse Canvas.Left="33" Canvas.Top="11" Width="4.5" Height="4.5" Fill="#E6FFFFFF" />
+                                        <Ellipse Canvas.Left="10.5" Canvas.Top="32.5" Width="3.5" Height="3.5" Fill="#E6FFFFFF" />
+                                    </Canvas>
+                                </Border>
+                                <TextBlock Text="RandomPicker" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" />
+                                <TextBlock Text="课堂随机抽取器 · 触屏白板版" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+                                           Foreground="{DynamicResource TextDimBrush}" HorizontalAlignment="Center" />
+                            </StackPanel>
+
+                            <Border Height="1" Background="{DynamicResource BorderBrushKey}" />
+
+                            <StackPanel Spacing="10">
+                                <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="12,10"
+                                        BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="由 A1 使用 Gemini 4 Neon 辅助制作" FontSize="13" FontWeight="SemiBold"
+                                                   TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
+                                        <TextBlock Text="GitHub 账号：Luo-Jacob" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+                                                   Foreground="{DynamicResource TextDimBrush}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Button x:Name="OpenGithubButton" Classes="ghost" MinHeight="38" HorizontalAlignment="Stretch"
+                                        Content="打开 GitHub (Luo-Jacob)" />
+                            </StackPanel>
+
+                            <Button Content="关闭" Command="{Binding CloseAboutCommand}" Classes="primary"
+                                    Height="38" CornerRadius="11" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
